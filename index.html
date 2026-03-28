@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>甜點王國守護戰</title>
+<style>
+  :root{
+    --bg:#fff8f1;
+    --panel:#ffffff;
+    --ink:#2b2b2b;
+    --muted:#6c6c6c;
+    --pink:#ff8db3;
+    --green:#7fd3c0;
+    --yellow:#ffd978;
+    --path:#e6ba92;
+    --grass:#def4d9;
+    --line:#eadfd4;
+    --danger:#ff6f8f;
+    --shadow:0 14px 34px rgba(0,0,0,.09);
+    --radius:20px;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 10% 10%, #fff, transparent 60%),
+      radial-gradient(800px 400px at 90% 0%, #ffeef5, transparent 60%),
+      linear-gradient(180deg,#fffaf6 0%,#fff3ea 100%);
+  }
+
+  .app{
+    max-width:1260px;
+    margin:0 auto;
+    padding:18px;
+  }
+
+  .topbar{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    backdrop-filter: blur(8px);
+    margin-bottom:14px;
+  }
+
+  .brand{
+    font-size:22px;
+    font-weight:900;
+    letter-spacing:.3px;
+  }
+
+  .stats{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .pill{
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-weight:800;
+    color:#5b5b5b;
+  }
+
+  .actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  button{
+    border:none;
+    background:#fff;
+    color:var(--ink);
+    padding:10px 14px;
+    border-radius:999px;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 8px 18px rgba(0,0,0,.08);
+    border:1px solid var(--line);
+    transition:.15s ease;
+  }
+  button:hover{ transform:translateY(-1px); }
+  button.primary{ background:linear-gradient(90deg,var(--pink),#ffb0c9); color:#fff; border:none; }
+  button.green{ background:linear-gradient(90deg,var(--green),#9ae0d1); color:#fff; border:none; }
+  button.yellow{ background:linear-gradient(90deg,var(--yellow),#ffe7a8); color:#7a5d00; border:none; }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+
+  .menu-card{
+    background:rgba(255,255,255,.86);
+    border:1px solid var(--line);
+    border-radius:30px;
+    box-shadow:var(--shadow);
+    padding:34px;
+    text-align:center;
+    min-height:680px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .menu-card::before{
+    content:"";
+    position:absolute;
+    inset:auto -60px -60px auto;
+    width:220px;height:220px;
+    border-radius:50%;
+    background:rgba(255,141,179,.13);
+  }
+  .menu-card::after{
+    content:"";
+    position:absolute;
+    inset:50px auto auto -40px;
+    width:160px;height:160px;
+    border-radius:50%;
+    background:rgba(127,211,192,.16);
+  }
+
+  .hero{
+    font-size:88px;
+    line-height:1;
+  }
+  .title{
+    font-size:42px;
+    font-weight:1000;
+    margin:0;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:18px;
+    margin:0 0 6px;
+  }
+  .menu-buttons{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-top:10px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:14px;
+  }
+
+  .panel{
+    background:rgba(255,255,255,.86);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    padding:16px;
+  }
+  .panel h3{
+    margin:0 0 10px;
+    font-size:20px;
+  }
+  .small{ color:var(--muted); font-size:14px; }
+
+  .tower-card{
+    display:grid;
+    grid-template-columns:52px 1fr 72px;
+    gap:10px;
+    align-items:center;
+    padding:10px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    margin-bottom:10px;
+  }
+  .tower-icon{
+    width:52px;height:52px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:16px;
+    background:linear-gradient(180deg,#fff,#fff5f8);
+    border:1px solid var(--line);
+    font-size:26px;
+  }
+  .tower-name{ font-weight:900; }
+  .tower-desc,.tower-cost{ font-size:13px; color:var(--muted); }
+
+  .selected{
+    margin-top:12px;
+    padding:10px 12px;
+    border-radius:14px;
+    background:#fff8fb;
+    border:1px dashed #f5bfd2;
+    font-weight:800;
+  }
+
+  .board-wrap{
+    position:relative;
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    padding:12px;
+  }
+
+  canvas{
+    width:100%;
+    height:auto;
+    display:block;
+    border-radius:18px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+
+  .toast{
+    position:absolute;
+    left:18px; bottom:18px;
+    background:rgba(255,255,255,.97);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:10px 14px;
+    font-weight:900;
+    display:none;
+    z-index:10;
+  }
+  .toast.show{ display:block; }
+
+  .center-overlay{
+    position:absolute;
+    inset:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    z-index:9;
+  }
+  .big-text{
+    background:rgba(255,255,255,.92);
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    padding:18px 28px;
+    border-radius:22px;
+    font-size:48px;
+    font-weight:1000;
+    display:none;
+  }
+  .big-text.show{ display:block; }
+
+  .level-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px;
+    width:100%;
+    margin-top:12px;
+  }
+  .level-card{
+    text-align:left;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:0 10px 22px rgba(0,0,0,.05);
+  }
+  .level-card.locked{ opacity:.55; }
+  .level-title{ font-size:22px; font-weight:1000; margin-bottom:8px; }
+  .level-desc{ color:var(--muted); min-height:42px; }
+  .stars{ font-size:24px; letter-spacing:2px; margin:10px 0; }
+
+  .achievement-panel, .help-panel, .result-panel{
+    position:fixed;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:min(92vw,540px);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:0 25px 70px rgba(0,0,0,.2);
+    padding:24px;
+    z-index:999;
+  }
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,.25);
+    z-index:998;
+  }
+
+  .achievement-list{
+    display:grid;
+    gap:10px;
+    margin-top:16px;
+  }
+  .achievement-item{
+    padding:12px 14px;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:#f8f8f8;
+  }
+  .achievement-item.unlocked{
+    background:#fff4f8;
+    border-color:#f5c4d5;
+  }
+  .achievement-item.locked{
+    opacity:.55;
+  }
+
+  .progress-bar{
+    height:14px;
+    background:#f0ece7;
+    border-radius:999px;
+    overflow:hidden;
+    margin-top:8px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--pink),var(--green));
+    width:0%;
+  }
+
+  .achievement-popup{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:1001;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:12px 16px;
+    box-shadow:var(--shadow);
+    font-weight:900;
+    animation:slideIn .35s ease;
+  }
+
+  .footer-note{
+    margin-top:12px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  @keyframes slideIn{
+    from{transform:translateX(80px);opacity:0}
+    to{transform:translateX(0);opacity:1}
+  }
+
+  @media (max-width: 980px){
+    .grid{ grid-template-columns:1fr; }
+    .topbar{
+      flex-direction:column;
+      align-items:flex-start;
+    }
+    .title{ font-size:34px; }
+    .hero{ font-size:72px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">🍓 甜點王國守護戰</div>
+    <div class="stats" id="statsBar" style="display:none">
+      <div class="pill" id="hpText">城堡❤️ 10</div>
+      <div class="pill" id="goldText">💰 80</div>
+      <div class="pill" id="waveText">🌊 1 / 2</div>
+      <div class="pill" id="levelText">🗺️ 第 1 關</div>
+      <div class="pill" id="statusText">待命中</div>
+    </div>
+    <div class="actions" id="topActions">
+      <button onclick="showScreen('menu')">🏠 主畫面</button>
+      <button onclick="openAchievements()">🏆 成就館</button>
+      <button onclick="openHelp()">📖 說明</button>
+    </div>
+  </div>
+
+  <!-- 主畫面 -->
+  <section class="screen active" id="screen-menu">
+    <div class="menu-card">
+      <div class="hero">🏰🍓🍪</div>
+      <h1 class="title">甜點王國守護戰</h1>
+      <p class="subtitle">可愛 Q 版、輕鬆休閒的分享型塔防小遊戲</p>
+      <div class="menu-buttons">
+        <button class="primary" onclick="showScreen('levels')">🎮 開始遊戲</button>
+        <button class="green" onclick="openAchievements()">🏆 成就館</button>
+        <button class="yellow" onclick="openHelp()">📖 遊戲說明</button>
+      </div>
+      <div class="footer-note">進度會自動儲存在這台電腦的瀏覽器中 ✨</div>
+    </div>
+  </section>
+
+  <!-- 關卡選擇 -->
+  <section class="screen" id="screen-levels">
+    <div class="menu-card">
+      <div class="hero">🗺️</div>
+      <h2 class="title" style="font-size:36px">選擇關卡</h2>
+      <p class="subtitle">每關 2 波，適合朋友輕鬆玩一局</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="menu-buttons">
+        <button onclick="showScreen('menu')">← 返回主畫面</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 遊戲畫面 -->
+  <section class="screen" id="screen-game">
+    <div class="grid">
+      <aside class="panel">
+        <h3>放置防禦塔</h3>
+        <div class="tower-card">
+          <div class="tower-icon">🍓</div>
+          <div>
+            <div class="tower-name">草莓塔</div>
+            <div class="tower-desc">單體攻擊｜新手友善</div>
+            <div class="tower-cost">費用：20</div>
+          </div>
+          <button onclick="pickTower('strawberry')">選擇</button>
+        </div>
+
+        <div class="tower-card">
+          <div class="tower-icon">🧁</div>
+          <div>
+            <div class="tower-name">杯子蛋糕塔</div>
+            <div class="tower-desc">範圍傷害｜清怪舒服</div>
+            <div class="tower-cost">費用：35</div>
+          </div>
+          <button onclick="pickTower('cupcake')">選擇</button>
+        </div>
+
+        <div class="tower-card">
+          <div class="tower-icon">🧊</div>
+          <div>
+            <div class="tower-name">冰淇淋塔</div>
+            <div class="tower-desc">減速控場｜支援型</div>
+            <div class="tower-cost">費用：30</div>
+          </div>
+          <button onclick="pickTower('icecream')">選擇</button>
+        </div>
+
+        <div class="selected" id="selectedTowerText">目前選擇：（未選）</div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="primary" onclick="startCountdown()">▶ 開始</button>
+          <button onclick="toggleSpeed()">⏩ <span id="speedText">1x</span></button>
+          <button onclick="restartLevel()">↻ 重來</button>
+        </div>
+
+        <div style="margin-top:14px" class="small">
+          <div>✅ 操作方式</div>
+          <div>1. 先選塔</div>
+          <div>2. 再點草地格放置</div>
+          <div>3. 點已放置的塔可升級</div>
+        </div>
+      </aside>
+
+      <section class="board-wrap">
+        <canvas id="game" width="960" height="640"></canvas>
+        <div class="center-overlay">
+          <div class="big-text" id="bigText"></div>
+        </div>
+        <div class="toast" id="toast"></div>
+      </section>
+    </div>
+    <div class="footer-note">提示：解鎖更多成就，開局金幣會增加 💛</div>
+  </section>
+
+</div>
+
+<script>
+/* ========= 基本資料 ========= */
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const GRID_W = 12;
+const GRID_H = 8;
+const CELL = 80;
+
+const COLORS = {
+  grass:"#def4d9",
+  path:"#e6ba92",
+  pathEdge:"#d3a176",
+  line:"rgba(0,0,0,.06)",
+  ink:"#2b2b2b"
+};
+
+const TOWER_TYPES = {
+  strawberry: { name:"草莓塔", icon:"🍓", cost:20, range:2.2, fireRate:0.70, damage:12, slow:0, splash:0 },
+  cupcake:    { name:"杯子蛋糕塔", icon:"🧁", cost:35, range:2.6, fireRate:0.48, damage:10, slow:0, splash:0.80 },
+  icecream:   { name:"冰淇淋塔", icon:"🧊", cost:30, range:2.3, fireRate:0.56, damage:6,  slow:0.35, splash:0 }
+};
+
+const ENEMY_TYPES = {
+  cookie:{ name:"餅乾兵", icon:"🍪", hp:32, speed:1.32, gold:6 },
+  gummy: { name:"軟糖怪", icon:"🍬", hp:24, speed:1.85, gold:6 },
+  choco: { name:"巧克力怪", icon:"🍫", hp:56, speed:1.10, gold:9 }
+};
+
+const LEVELS = [
+  {
+    name:"甜甜森林",
+    desc:"最適合初次進入甜點王國的守護者。",
+    enemyScale:1.0,
+    waves:[
+      [{ type:"cookie", count:8, interval:0.75 }],
+      [{ type:"cookie", count:5, interval:0.75 }, { type:"gummy", count:3, interval:0.72 }]
+    ]
+  },
+  {
+    name:"糖霜山丘",
+    desc:"怪物腳步更快，考驗你的塔位安排。",
+    enemyScale:1.25,
+    waves:[
+      [{ type:"cookie", count:10, interval:0.68 }],
+      [{ type:"gummy", count:6, interval:0.62 }, { type:"cookie", count:4, interval:0.66 }]
+    ]
+  },
+  {
+    name:"巧克力熔岩",
+    desc:"巧克力怪現身，甜點王國進入緊張時刻！",
+    enemyScale:1.45,
+    waves:[
+      [{ type:"cookie", count:8, interval:0.65 }, { type:"choco", count:2, interval:1.0 }],
+      [{ type:"gummy", count:6, interval:0.55 }, { type:"choco", count:3, interval:0.95 }]
+    ]
+  }
+];
+
+const ACHIEVEMENTS = {
+  firstWin: { name:"🍓 初次守護成功", desc:"成功通關一次", unlocked:false },
+  perfect:  { name:"💖 完美守護者", desc:"全血通關一次", unlocked:false },
+  killer100:{ name:"🍪 百怪剋星", desc:"累積擊殺 100 隻怪物", unlocked:false },
+  iceMaster:{ name:"🧊 控場大師", desc:"累積放置冰淇淋塔 10 次", unlocked:false },
+  clutchWin:{ name:"🏰 不屈防線", desc:"HP 剩 1 時仍然通關", unlocked:false }
+};
+
+const STORAGE_KEYS = {
+  achievements:"dessert_achievements_v1",
+  meta:"dessert_meta_v1",
+  progress:"dessert_progress_v1"
+};
+
+let meta = {
+  totalKills:0,
+  icePlaced:0
+};
+
+let progress = {
+  unlockedLevels:[true,false,false],
+  stars:[0,0,0]
+};
+
+/* ========= 地圖 ========= */
+function buildPathCells(){
+  const path = [];
+  const pushLine = (x1,y1,x2,y2)=>{
+    const dx = Math.sign(x2-x1);
+    const dy = Math.sign(y2-y1);
+    let x=x1, y=y1;
+    path.push({x,y});
+    while(x!==x2 || y!==y2){
+      x += dx; y += dy;
+      path.push({x,y});
+    }
+  };
+  pushLine(0,2,10,2);
+  pushLine(10,2,10,5);
+  pushLine(10,5,2,5);
+  pushLine(2,5,2,6);
+  pushLine(2,6,11,6);
+  return path;
+}
+const PATH = buildPathCells();
+const PATH_SET = new Set(PATH.map(p => `${p.x},${p.y}`));
+const START_CELL = PATH[0];
+const END_CELL = PATH[PATH.length-1];
+
+/* ========= 狀態 ========= */
+let state = null;
+let currentLevel = 0;
+let lastTime = 0;
+let countdownTimer = null;
+let toastTimer = null;
+let upgradeHintShown = false;
+
+/* ========= DOM ========= */
+const hpText = document.getElementById("hpText");
+const goldText = document.getElementById("goldText");
+const waveText = document.getElementById("waveText");
+const levelText = document.getElementById("levelText");
+const statusText = document.getElementById("statusText");
+const selectedTowerText = document.getElementById("selectedTowerText");
+const statsBar = document.getElementById("statsBar");
+const speedText = document.getElementById("speedText");
+const toastEl = document.getElementById("toast");
+const bigText = document.getElementById("bigText");
+const levelGrid = document.getElementById("levelGrid");
+
+/* ========= 工具 ========= */
+function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
+function cellToCenter(c){ return { x:c.x*CELL + CELL/2, y:c.y*CELL + CELL/2 }; }
+
+CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  r = Math.min(r, w/2, h/2);
+  this.beginPath();
+  this.moveTo(x+r, y);
+  this.arcTo(x+w, y, x+w, y+h, r);
+  this.arcTo(x+w, y+h, x, y+h, r);
+  this.arcTo(x, y+h, x, y, r);
+  this.arcTo(x, y, x+w, y, r);
+  this.closePath();
+  return this;
+};
+
+function showToast(text, ms=1400){
+  clearTimeout(toastTimer);
+  toastEl.textContent = text;
+  toastEl.classList.add("show");
+  toastTimer = setTimeout(()=> toastEl.classList.remove("show"), ms);
+}
+
+function showBigText(text, ms=700){
+  bigText.textContent = text;
+  bigText.classList.add("show");
+  setTimeout(()=> bigText.classList.remove("show"), ms);
+}
+
+function setStatus(text){ statusText.textContent = text; }
+
+function removeModal(){
+  document.querySelectorAll(".modal-backdrop,.achievement-panel,.help-panel,.result-panel").forEach(el => el.remove());
+}
+
+function showScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(`screen-${name}`).classList.add("active");
+  statsBar.style.display = (name === "game") ? "flex" : "none";
+  if(name === "levels") renderLevels();
+}
+
+/* ========= 儲存 ========= */
+function loadAll(){
+  const a = JSON.parse(localStorage.getItem(STORAGE_KEYS.achievements) || "{}");
+  Object.keys(ACHIEVEMENTS).forEach(k => ACHIEVEMENTS[k].unlocked = !!a[k]);
+
+  meta = Object.assign(meta, JSON.parse(localStorage.getItem(STORAGE_KEYS.meta) || "{}"));
+  progress = Object.assign(progress, JSON.parse(localStorage.getItem(STORAGE_KEYS.progress) || "{}"));
+}
+function saveAchievements(){
+  const data = {};
+  Object.keys(ACHIEVEMENTS).forEach(k => data[k] = ACHIEVEMENTS[k].unlocked);
+  localStorage.setItem(STORAGE_KEYS.achievements, JSON.stringify(data));
+}
+function saveMeta(){
+  localStorage.setItem(STORAGE_KEYS.meta, JSON.stringify(meta));
+}
+function saveProgress(){
+  localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(progress));
+}
+function unlockAchievement(key){
+  if(!ACHIEVEMENTS[key].unlocked){
+    ACHIEVEMENTS[key].unlocked = true;
+    saveAchievements();
+    showAchievementPopup(ACHIEVEMENTS[key].name);
+  }
+}
+function showAchievementPopup(text){
+  const div = document.createElement("div");
+  div.className = "achievement-popup";
+  div.textContent = "🎉 成就解鎖！ " + text;
+  document.body.appendChild(div);
+  setTimeout(()=>div.remove(), 2500);
+}
+function getAchievementStats(){
+  const total = Object.keys(ACHIEVEMENTS).length;
+  const unlocked = Object.values(ACHIEVEMENTS).filter(v=>v.unlocked).length;
+  return { total, unlocked };
+}
+
+/* ========= 彈窗 ========= */
+function openAchievements(){
+  removeModal();
+  const back = document.createElement("div");
+  back.className = "modal-backdrop";
+  back.onclick = removeModal;
+  document.body.appendChild(back);
+
+  const panel = document.createElement("div");
+  panel.className = "achievement-panel";
+  const stats = getAchievementStats();
+  const percent = Math.floor((stats.unlocked / stats.total) * 100);
+
+  panel.innerHTML = `
+    <h2 style="margin:0 0 6px">🏆 成就館</h2>
+    <div style="color:#6c6c6c">完成率：${stats.unlocked} / ${stats.total}（${percent}%）</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+    <div class="achievement-list">
+      ${Object.values(ACHIEVEMENTS).map(a => `
+        <div class="achievement-item ${a.unlocked ? "unlocked" : "locked"}">
+          <div style="font-weight:900">${a.name}</div>
+          <div style="color:#6c6c6c;margin-top:4px">${a.desc}</div>
+        </div>
+      `).join("")}
+    </div>
+    <div style="margin-top:16px;text-align:right">
+      <button onclick="removeModal()">關閉</button>
+    </div>
+  `;
+  document.body.appendChild(panel);
+}
+function openHelp(){
+  removeModal();
+  const back = document.createElement("div");
+  back.className = "modal-backdrop";
+  back.onclick = removeModal;
+  document.body.appendChild(back);
+
+  const panel = document.createElement("div");
+  panel.className = "help-panel";
+  panel.innerHTML = `
+    <h2 style="margin-top:0">📖 遊戲說明</h2>
+    <div style="line-height:1.8;color:#555">
+      <div>1. 先從左側選擇防禦塔。</div>
+      <div>2. 點擊地圖上的草地格放置塔。</div>
+      <div>3. 點擊已放置的塔可以升級，最多升到 Lv.2。</div>
+      <div>4. 每關只有 2 波怪物，輕鬆玩一局。</div>
+      <div>5. 通關會獲得星等評分，還能解鎖成就。</div>
+      <div>6. 解鎖越多成就，開局金幣越多。</div>
+    </div>
+    <div style="margin-top:16px;text-align:right">
+      <button onclick="removeModal()">知道了</button>
+    </div>
+  `;
+  document.body.appendChild(panel);
+}
+function openResult(win, stars){
+  removeModal();
+  const back = document.createElement("div");
+  back.className = "modal-backdrop";
+  document.body.appendChild(back);
+
+  const panel = document.createElement("div");
+  panel.className = "result-panel";
+  panel.innerHTML = `
+    <h2 style="margin-top:0">${win ? "🎉 通關成功！" : "😵 守城失敗"}</h2>
+    <div style="color:#666;margin-bottom:10px">${LEVELS[currentLevel].name}</div>
+    <div style="font-size:30px;margin:10px 0">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <div style="line-height:1.8;color:#555">
+      <div>剩餘 HP：${state.hp}</div>
+      <div>本關星數：${stars}</div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button onclick="removeModal(); restartLevel();">再玩一次</button>
+      <button class="green" onclick="removeModal(); showScreen('levels'); renderLevels();">選擇關卡</button>
+    </div>
+  `;
+  document.body.appendChild(panel);
+}
+
+/* ========= 關卡畫面 ========= */
+function renderLevels(){
+  levelGrid.innerHTML = "";
+  LEVELS.forEach((lv, i)=>{
+    const unlocked = !!progress.unlockedLevels[i];
+    const stars = progress.stars[i] || 0;
+    const card = document.createElement("div");
+    card.className = "level-card" + (unlocked ? "" : " locked");
+    card.innerHTML = `
+      <div class="level-title">第 ${i+1} 關｜${lv.name}</div>
+      <div class="level-desc">${lv.desc}</div>
+      <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+      <button ${unlocked ? "" : "disabled"} class="${unlocked ? "primary" : ""}">
+        ${unlocked ? "開始挑戰" : "尚未解鎖"}
+      </button>
+    `;
+    card.querySelector("button").onclick = ()=>{
+      if(!unlocked) return;
+      startLevel(i);
+    };
+    levelGrid.appendChild(card);
+  });
+}
+
+/* ========= 遊戲 ========= */
+function resetState(){
+  const achieveStats = getAchievementStats();
+  let bonusGold = 0;
+  if(achieveStats.unlocked >= 3) bonusGold += 10;
+  if(achieveStats.unlocked === achieveStats.total) bonusGold += 20;
+
+  state = {
+    hp:10,
+    gold:80 + bonusGold,
+    waveIndex:0,
+    running:false,
+    finished:false,
+    speed:1,
+    selectedTowerType:null,
+    towers:[],
+    enemies:[],
+    bullets:[],
+    spawnQueue:[],
+    spawnTimer:0,
+    countdown:false
+  };
+  upgradeHintShown = false;
+  setupWave(0);
+  updateUI();
+  selectedTowerText.textContent = "目前選擇：（未選）";
+  speedText.textContent = "1x";
+  setStatus("待命中");
+}
+
+function startLevel(index){
+  currentLevel = index;
+  resetState();
+  showScreen("game");
+}
+
+function restartLevel(){
+  resetState();
+  draw();
+}
+
+function updateUI(){
+  hpText.textContent = `城堡❤️ ${state.hp}`;
+  goldText.textContent = `💰 ${state.gold}`;
+  waveText.textContent = `🌊 ${Math.min(state.waveIndex + 1, 2)} / 2`;
+  levelText.textContent = `🗺️ 第 ${currentLevel + 1} 關`;
+}
+
+function pickTower(typeKey){
+  state.selectedTowerType = typeKey;
+  selectedTowerText.textContent = `目前選擇：${TOWER_TYPES[typeKey].name}`;
+  showToast(`已選擇 ${TOWER_TYPES[typeKey].name}`);
+}
+
+function setupWave(index){
+  state.waveIndex = index;
+  state.spawnQueue = [];
+  state.spawnTimer = 0;
+  const groups = LEVELS[currentLevel].waves[index];
+  const expanded = [];
+  for(const g of groups){
+    for(let i=0; i<g.count; i++){
+      expanded.push({ type:g.type, interval:g.interval });
+    }
+  }
+  state.spawnQueue = expanded;
+  updateUI();
+}
+
+function canPlaceTower(cx, cy){
+  if(cx < 0 || cy < 0 || cx >= GRID_W || cy >= GRID_H) return false;
+  if(PATH_SET.has(`${cx},${cy}`)) return false;
+  if(state.towers.some(t => t.x === cx && t.y === cy)) return false;
+  return true;
+}
+
+function placeTower(cx, cy, typeKey){
+  const def = TOWER_TYPES[typeKey];
+  if(!def){ showToast("先選一座塔喔"); return; }
+  if(!canPlaceTower(cx, cy)){ showToast("這裡不能放喔"); return; }
+  if(state.gold < def.cost){ showToast("金幣不夠"); return; }
+
+  state.gold -= def.cost;
+  state.towers.push({
+    typeKey,
+    level:0,
+    x:cx,
+    y:cy,
+    cooldown:0
+  });
+
+  if(typeKey === "icecream"){
+    meta.icePlaced++;
+    saveMeta();
+    if(meta.icePlaced >= 10) unlockAchievement("iceMaster");
+  }
+
+  if(!upgradeHintShown){
+    upgradeHintShown = true;
+    showToast("💡 提示：點已放置的塔可以升級喔！", 2000);
+  } else {
+    showToast(`${def.icon} 放置成功`);
+  }
+
+  updateUI();
+}
+
+function tryUpgradeTowerAt(cx, cy){
+  const t = state.towers.find(v => v.x === cx && v.y === cy);
+  if(!t) return false;
+
+  if(t.level >= 2){
+    showToast("已滿等");
+    return true;
+  }
+
+  const def = TOWER_TYPES[t.typeKey];
+  const cost = Math.round(def.cost * (t.level === 0 ? 0.75 : 1.0));
+  if(state.gold < cost){
+    showToast("升級金幣不夠");
+    return true;
+  }
+
+  state.gold -= cost;
+  t.level += 1;
+  updateUI();
+  showToast(`${def.icon} 升級到 Lv.${t.level}`);
+  return true;
+}
+
+function towerStats(typeKey, level){
+  const base = TOWER_TYPES[typeKey];
+  return {
+    range: base.range + level * 0.2,
+    fireRate: base.fireRate * (1 + level * 0.15),
+    damage: Math.round(base.damage * (1 + level * 0.25)),
+    slow: base.slow,
+    splash: base.splash
+  };
+}
+
+function spawnEnemy(typeKey){
+  const et = ENEMY_TYPES[typeKey];
+  const scale = LEVELS[currentLevel].enemyScale;
+  const pos = cellToCenter(START_CELL);
+  state.enemies.push({
+    typeKey,
+    hp: et.hp * scale,
+    maxHp: et.hp * scale,
+    baseSpeed: et.speed * (1 + (scale - 1) * 0.4),
+    slowMul:1,
+    pathIndex:0,
+    pos:{ x:pos.x, y:pos.y },
+    reachedEnd:false
+  });
+}
+
+function findTargetForTower(tower){
+  const stats = towerStats(tower.typeKey, tower.level);
+  const c = cellToCenter({x:tower.x, y:tower.y});
+  const rangePx = stats.range * CELL;
+  let best = null;
+  for(const e of state.enemies){
+    if(e.reachedEnd || e.hp <= 0) continue;
+    if(dist(c, e.pos) <= rangePx){
+      if(!best || e.pathIndex > best.pathIndex) best = e;
+    }
+  }
+  return best;
+}
+
+function shoot(tower, target){
+  const stats = towerStats(tower.typeKey, tower.level);
+  const start = cellToCenter({x:tower.x, y:tower.y});
+  const d = dist(start, target.pos) || 1;
+  const speed = 900;
+  state.bullets.push({
+    pos:{x:start.x, y:start.y},
+    vel:{x:((target.pos.x - start.x)/d) * speed, y:((target.pos.y - start.y)/d) * speed},
+    damage:stats.damage,
+    splash:stats.splash,
+    slow:stats.slow
+  });
+}
+
+function updateTowers(dt){
+  for(const t of state.towers){
+    const stats = towerStats(t.typeKey, t.level);
+    t.cooldown -= dt;
+    if(t.cooldown > 0) continue;
+    const target = findTargetForTower(t);
+    if(!target) continue;
+    shoot(t, target);
+    t.cooldown = 1 / stats.fireRate;
+  }
+}
+
+function enemyMove(e, dt){
+  e.slowMul = clamp(e.slowMul + dt * 0.25, 0.4, 1);
+  const speedPx = e.baseSpeed * e.slowMul * CELL;
+  const nextIndex = Math.min(e.pathIndex + 1, PATH.length - 1);
+  const target = cellToCenter(PATH[nextIndex]);
+  const d = dist(e.pos, target);
+
+  if(d < 1){
+    e.pathIndex = nextIndex;
+    if(e.pathIndex >= PATH.length - 1){
+      e.reachedEnd = true;
+      state.hp -= 1;
+      updateUI();
+      showToast("怪物溜進城堡了 😵");
+    }
+    return;
+  }
+  const step = speedPx * dt;
+  const t = Math.min(1, step / d);
+  e.pos.x += (target.x - e.pos.x) * t;
+  e.pos.y += (target.y - e.pos.y) * t;
+}
+
+function applyDamage(primary, bullet){
+  const damageEnemy = (e, dmg)=>{
+    e.hp -= dmg;
+    if(bullet.slow > 0){
+      e.slowMul = Math.min(e.slowMul, 1 - bullet.slow);
+    }
+    if(e.hp <= 0){
+      const info = ENEMY_TYPES[e.typeKey];
+      state.gold += info.gold;
+      meta.totalKills++;
+      saveMeta();
+      if(meta.totalKills >= 100) unlockAchievement("killer100");
+      updateUI();
+    }
+  };
+
+  if(bullet.splash > 0){
+    const radius = bullet.splash * CELL;
+    for(const e of state.enemies){
+      if(e.reachedEnd || e.hp <= 0) continue;
+      if(dist(primary.pos, e.pos) <= radius){
+        damageEnemy(e, Math.round(bullet.damage * 0.85));
+      }
+    }
+  } else {
+    damageEnemy(primary, bullet.damage);
+  }
+}
+
+function updateBullets(dt){
+  const toRemove = new Set();
+  for(let i=0; i<state.bullets.length; i++){
+    const b = state.bullets[i];
+    b.pos.x += b.vel.x * dt;
+    b.pos.y += b.vel.y * dt;
+
+    let hitEnemy = null;
+    for(const e of state.enemies){
+      if(e.reachedEnd || e.hp <= 0) continue;
+      if(dist(b.pos, e.pos) < 16){
+        hitEnemy = e;
+        break;
+      }
+    }
+    if(hitEnemy){
+      applyDamage(hitEnemy, b);
+      toRemove.add(i);
+      continue;
+    }
+    if(b.pos.x < -40 || b.pos.x > canvas.width + 40 || b.pos.y < -40 || b.pos.y > canvas.height + 40){
+      toRemove.add(i);
+    }
+  }
+  state.bullets = state.bullets.filter((_, i)=>!toRemove.has(i));
+}
+
+function cleanupEnemies(){
+  state.enemies = state.enemies.filter(e => !e.reachedEnd && e.hp > 0);
+}
+
+function waveCompleted(){
+  return state.spawnQueue.length === 0 && state.enemies.length === 0;
+}
+
+function startCountdown(){
+  if(state.finished || state.running || state.countdown) return;
+  state.countdown = true;
+  let count = 3;
+  setStatus("準備中...");
+  showBigText(count);
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(()=>{
+    count--;
+    if(count > 0){
+      showBigText(count);
+    } else if(count === 0){
+      showBigText("開始！");
+    } else {
+      clearInterval(countdownTimer);
+      state.countdown = false;
+      state.running = true;
+      setStatus(`進行中｜第 ${state.waveIndex + 1} 波`);
+    }
+  }, 800);
+}
+
+function toggleSpeed(){
+  state.speed = state.speed === 1 ? 2 : 1;
+  speedText.textContent = state.speed + "x";
+}
+
+function finishLevel(win){
+  state.finished = true;
+  state.running = false;
+
+  let stars = 0;
+  if(win){
+    if(state.hp === 10) stars = 3;
+    else if(state.hp >= 5) stars = 2;
+    else stars = 1;
+
+    progress.stars[currentLevel] = Math.max(progress.stars[currentLevel] || 0, stars);
+    if(currentLevel < LEVELS.length - 1){
+      progress.unlockedLevels[currentLevel + 1] = true;
+    }
+    saveProgress();
+
+    unlockAchievement("firstWin");
+    if(state.hp === 10) unlockAchievement("perfect");
+    if(state.hp === 1) unlockAchievement("clutchWin");
+
+    setStatus("通關成功");
+  } else {
+    setStatus("守城失敗");
+  }
+
+  openResult(win, stars);
+}
+
+function updateGame(dt){
+  if(!state.running || state.finished) return;
+
+  state.spawnTimer -= dt;
+  if(state.spawnQueue.length > 0 && state.spawnTimer <= 0){
+    const next = state.spawnQueue.shift();
+    spawnEnemy(next.type);
+    state.spawnTimer = next.interval;
+  }
+
+  for(const e of state.enemies) enemyMove(e, dt);
+  updateTowers(dt);
+  updateBullets(dt);
+  cleanupEnemies();
+
+  if(state.hp <= 0){
+    finishLevel(false);
+    return;
+  }
+
+  if(waveCompleted()){
+    if(state.waveIndex < 1){
+      state.waveIndex += 1;
+      setupWave(state.waveIndex);
+      setStatus(`進行中｜第 ${state.waveIndex + 1} 波`);
+      showToast(`第 ${state.waveIndex + 1} 波來了！`);
+    } else {
+      finishLevel(true);
+    }
+  }
+}
+
+/* ========= 繪圖 ========= */
+function drawGrid(){
+  for(let y=0; y<GRID_H; y++){
+    for(let x=0; x<GRID_W; x++){
+      const isPath = PATH_SET.has(`${x},${y}`);
+      ctx.fillStyle = isPath ? COLORS.path : COLORS.grass;
+      ctx.fillRect(x*CELL, y*CELL, CELL, CELL);
+      ctx.strokeStyle = COLORS.line;
+      ctx.strokeRect(x*CELL + .5, y*CELL + .5, CELL - 1, CELL - 1);
+    }
+  }
+}
+
+function drawPathEdge(){
+  for(const p of PATH){
+    ctx.strokeStyle = COLORS.pathEdge;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(p.x*CELL + 3, p.y*CELL + 3, CELL - 6, CELL - 6);
+  }
+}
+
+function drawEndpoints(){
+  const s = cellToCenter(START_CELL);
+  const e = cellToCenter(END_CELL);
+  ctx.font = "30px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("🚪", s.x, s.y);
+  ctx.fillText("🏰", e.x, e.y);
+}
+
+function drawTowers(){
+  for(const t of state.towers){
+    const c = cellToCenter({x:t.x,y:t.y});
+    const icon = TOWER_TYPES[t.typeKey].icon;
+
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.strokeStyle = "rgba(0,0,0,.10)";
+    ctx.lineWidth = 2;
+    ctx.roundRect(c.x - 30, c.y - 30, 60, 60, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "30px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(icon, c.x, c.y - 2);
+
+    ctx.font = "12px system-ui";
+    ctx.fillStyle = "rgba(0,0,0,.75)";
+    ctx.fillText("Lv." + t.level, c.x, c.y + 28);
+  }
+}
+
+function drawEnemies(){
+  for(const e of state.enemies){
+    const info = ENEMY_TYPES[e.typeKey];
+    ctx.font = "28px system-ui";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(info.icon, e.pos.x, e.pos.y);
+
+    const w = 44, h = 6, x = e.pos.x - 22, y = e.pos.y - 30;
+    ctx.fillStyle = "rgba(0,0,0,.12)";
+    ctx.roundRect(x,y,w,h,4);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,111,143,.95)";
+    ctx.roundRect(x,y,w * clamp(e.hp / e.maxHp, 0, 1),h,4);
+    ctx.fill();
+  }
+}
+
+function drawBullets(){
+  for(const b of state.bullets){
+    ctx.beginPath();
+    ctx.fillStyle = "#644d3b";
+    ctx.arc(b.pos.x, b.pos.y, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawGrid();
+  drawPathEdge();
+  drawEndpoints();
+  drawTowers();
+  drawEnemies();
+  drawBullets();
+}
+
+/* ========= 互動 ========= */
+function canvasToCell(mx, my){
+  const rect = canvas.getBoundingClientRect();
+  const x = (mx - rect.left) * (canvas.width / rect.width);
+  const y = (my - rect.top) * (canvas.height / rect.height);
+  return { cx:Math.floor(x / CELL), cy:Math.floor(y / CELL) };
+}
+
+canvas.addEventListener("click", (ev)=>{
+  if(!state || state.finished) return;
+  const {cx, cy} = canvasToCell(ev.clientX, ev.clientY);
+  const upgraded = tryUpgradeTowerAt(cx, cy);
+  if(upgraded) return;
+  placeTower(cx, cy, state.selectedTowerType);
+});
+
+/* ========= 主迴圈 ========= */
+function loop(ts){
+  requestAnimationFrame(loop);
+  const t = ts / 1000;
+  const dtRaw = lastTime ? t - lastTime : 0;
+  lastTime = t;
+  const dt = Math.min(dtRaw, 0.05) * (state ? state.speed : 1);
+
+  if(state){
+    updateGame(dt);
+    draw();
+  }
+}
+requestAnimationFrame(loop);
+
+/* ========= 初始化 ========= */
+loadAll();
+renderLevels();
+resetState();
+draw();
+</script>
+</body>
+</html>
